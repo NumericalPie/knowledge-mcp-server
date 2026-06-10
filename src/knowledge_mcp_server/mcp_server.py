@@ -235,7 +235,7 @@ def well_known_manifest() -> dict:
     base = getenv("MCP_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     # Accept both GET and POST to be tolerant of clients that POST the manifest URL.
     return {
-        "name": "DevKnowledge MCP (local)",
+        "name": "knowledge-mcp-server",
         "version": "0.1",
         "description": "Minimal MCP manifest for the local RAG/MCP server",
         "api": {
