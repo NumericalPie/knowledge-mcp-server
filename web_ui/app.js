@@ -1,4 +1,5 @@
 const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 el('indexUrlBtn').addEventListener('click', async () => {
   const url = el('urlInput').value.trim();
@@ -82,7 +83,7 @@ el('queryBtn').addEventListener('click', async () => {
       body: JSON.stringify({q, top_k})
     });
     const data = await res.json();
-    const out = data.results.map(r => `<div class="card"><strong>${r.id}</strong> score: ${r.score.toFixed(3)}<pre>${(r.doc_text||'').slice(0,800)}</pre></div>`).join('\n');
+    const out = data.results.map(r => `<div class="card"><strong>${esc(r.id)}</strong> score: ${r.score.toFixed(3)}<pre>${esc((r.doc_text||'').slice(0,800))}</pre></div>`).join('\n');
     el('queryResults').innerHTML = out || 'No results';
   } catch(e) { el('queryResults').textContent = 'Error: '+e }
 });
@@ -94,6 +95,6 @@ el('listDocsBtn').addEventListener('click', async ()=>{
     const data = await res.json();
     const keys = Object.keys(data||{});
     if(!keys.length) return el('docsList').textContent = 'No documents stored';
-    el('docsList').innerHTML = keys.map(k=>`<div class="card"><strong>${k}</strong><pre>${(data[k].path||'')}</pre></div>`).join('\n');
+    el('docsList').innerHTML = keys.map(k=>`<div class="card"><strong>${esc(k)}</strong><pre>${esc(data[k].path||'')}</pre></div>`).join('\n');
   }catch(e){ el('docsList').textContent='Error: '+e }
 });
