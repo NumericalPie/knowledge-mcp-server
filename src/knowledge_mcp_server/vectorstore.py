@@ -18,12 +18,13 @@ class InMemoryVectorStore:
         vectors: list[np.ndarray],
         metadatas: list[dict] | None = None,
     ) -> None:
+        if len(ids) != len(vectors):
+            raise ValueError(f"ids/vectors length mismatch: {len(ids)} vs {len(vectors)}")
+        if metadatas is not None and len(metadatas) != len(ids):
+            raise ValueError(f"metadatas length mismatch: {len(metadatas)} vs {len(ids)}")
         self.ids.extend(ids)
         self.vectors.extend(list(vectors))
-        if metadatas:
-            self.metadatas.extend(metadatas)
-        else:
-            self.metadatas.extend([{}] * len(ids))
+        self.metadatas.extend(metadatas if metadatas is not None else [{}] * len(ids))
 
     def save(self, root: str = "data") -> None:
         """Persist ids, vectors and metadatas under `root/vectorstore/`.
@@ -78,9 +79,11 @@ class InMemoryVectorStore:
         return inst
 
     def _cosine_sim(self, q: np.ndarray, vs: np.ndarray) -> np.ndarray:
-        q_norm = q / np.linalg.norm(q)
-        vs_norm = vs / np.linalg.norm(vs, axis=1, keepdims=True)
-        return vs_norm.dot(q_norm)
+        q_n = np.linalg.norm(q)
+        if q_n == 0.0:
+            return np.zeros(vs.shape[0])
+        vs_norms = np.maximum(np.linalg.norm(vs, axis=1, keepdims=True), 1e-10)
+        return (vs / vs_norms).dot(q / q_n)
 
     def search(
         self,
