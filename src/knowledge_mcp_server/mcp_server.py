@@ -71,8 +71,7 @@ def add_document(req: AddDocReq) -> dict[str, str | int]:
     if not req.markdown or not req.markdown.strip():
         raise HTTPException(status_code=400, detail="Empty markdown")
     # create a doc id
-    base = (req.title or req.repo or "doc").replace(" ", "_")[:40]
-    # simple id; store will also record metadata
+    base = "".join(c if c.isalnum() or c in "-_" else "_" for c in (req.title or req.repo or "doc"))[:40]
     doc_id = f"{base}-{uuid.uuid4().hex[:8]}"
     metadata = {"repo": req.repo, "title": req.title}
     store.add_doc(doc_id, req.markdown, metadata=metadata)

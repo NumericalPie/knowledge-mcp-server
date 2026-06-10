@@ -25,6 +25,8 @@ class LocalTextStore:
         self.meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def add_doc(self, doc_id: str, text: str, metadata: dict | None = None) -> None:
+        if not doc_id or Path(doc_id).name != doc_id:
+            raise ValueError(f"Invalid doc_id: {doc_id!r}")
         path = self.docs_dir / f"{doc_id}.txt"
         path.write_text(text, encoding="utf-8")
         meta = self._load_meta()

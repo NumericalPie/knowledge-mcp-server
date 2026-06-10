@@ -171,7 +171,7 @@ def _add_document(arguments: dict) -> list[TextContent]:
     if not markdown.strip():
         return [TextContent(type="text", text="Error: Empty markdown")]
 
-    base = (title or repo or "doc").replace(" ", "_")[:40]
+    base = "".join(c if c.isalnum() or c in "-_" else "_" for c in (title or repo or "doc"))[:40]
     doc_id = f"{base}-{uuid.uuid4().hex[:8]}"
     metadata = {"repo": repo, "title": title}
     store.add_doc(doc_id, markdown, metadata=metadata)
