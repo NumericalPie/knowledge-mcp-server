@@ -30,15 +30,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger("mcp_stdio_server")
 
-# Initialize components
-store = LocalTextStore()
-emb = Embeddings()
-try:
-    vecstore = InMemoryVectorStore.load(root=store.root)
-    logger.info("Loaded existing vector store")
-except (FileNotFoundError, OSError) as e:
-    vecstore = InMemoryVectorStore()
-    logger.info(f"Created new vector store: {e}")
+store: LocalTextStore
+emb: Embeddings
+vecstore: InMemoryVectorStore
+
+
+def _init_components() -> None:
+    global store, emb, vecstore
+    store = LocalTextStore()
+    emb = Embeddings()
+    try:
+        vecstore = InMemoryVectorStore.load(root=store.root)
+        logger.info("Loaded existing vector store")
+    except (FileNotFoundError, OSError) as e:
+        vecstore = InMemoryVectorStore()
+        logger.info(f"Created new vector store: {e}")
+
 
 # Create MCP server
 app = Server("knowledge-mcp-server")
@@ -232,6 +239,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 
 async def main() -> None:
     """Run the MCP server via stdio."""
+    _init_components()
     logger.info("Starting MCP stdio server...")
     async with stdio_server() as (read_stream, write_stream):
         await app.run(read_stream, write_stream, app.create_initialization_options())

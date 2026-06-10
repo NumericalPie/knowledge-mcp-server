@@ -36,15 +36,27 @@ _WEB_UI = Path(__file__).parent.parent.parent / "web_ui"
 
 app = FastAPI(title="knowledge_mcp_server MCP")
 
-# initialize components (in-memory) and try to load persisted vectorstore
-store = LocalTextStore()
-emb = Embeddings()
-try:
-    vecstore = InMemoryVectorStore.load(root=store.root)
-    logger.info("Loaded existing vector store")
-except (FileNotFoundError, OSError):
-    vecstore = InMemoryVectorStore()
-    logger.info("Created new vector store")
+store: LocalTextStore
+emb: Embeddings
+vecstore: InMemoryVectorStore
+
+
+def _init_components() -> None:
+    global store, emb, vecstore
+    store = LocalTextStore()
+    emb = Embeddings()
+    try:
+        vecstore = InMemoryVectorStore.load(root=store.root)
+        logger.info("Loaded existing vector store")
+    except (FileNotFoundError, OSError):
+        vecstore = InMemoryVectorStore()
+        logger.info("Created new vector store")
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    _init_components()
+
 
 # mount static web UI under /static and serve index.html at root
 app.mount("/static", StaticFiles(directory=str(_WEB_UI)), name="static")
@@ -71,7 +83,8 @@ def add_document(req: AddDocReq) -> dict[str, str | int]:
     if not req.markdown or not req.markdown.strip():
         raise HTTPException(status_code=400, detail="Empty markdown")
     # create a doc id
-    base = "".join(c if c.isalnum() or c in "-_" else "_" for c in (req.title or req.repo or "doc"))[:40]
+    raw = req.title or req.repo or "doc"
+    base = "".join(c if c.isalnum() or c in "-_" else "_" for c in raw)[:40]
     doc_id = f"{base}-{uuid.uuid4().hex[:8]}"
     metadata = {"repo": req.repo, "title": req.title}
     store.add_doc(doc_id, req.markdown, metadata=metadata)
