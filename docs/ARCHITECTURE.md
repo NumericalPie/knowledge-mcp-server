@@ -19,7 +19,7 @@ Storage layout
 
 APIs (quick)
 - MCP tools: `query_knowledge`, `index_url`, `add_document`, `list_documents`
-- HTTP: `POST /mcp/query`, `POST /mcp/index_url`, `POST /mcp/add_document`, `GET /mcp/documents`
+- HTTP: `POST /mcp/query`, `POST /mcp/index_url`, `POST /mcp/documents`, `GET /mcp/documents`
 
 Defaults
 - Embeddings model: `all-MiniLM-L6-v2`
