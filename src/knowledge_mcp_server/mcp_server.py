@@ -135,13 +135,12 @@ async def index_pdf_upload(file: UploadFile = File(...)) -> dict[str, list[str] 
             tmp.write(content)
             tmp_path = tmp.name
 
-        # Index the PDF
-        ids = index_pdf(tmp_path, store, emb, vecstore)
+        try:
+            ids = index_pdf(tmp_path, store, emb, vecstore)
+        finally:
+            with suppress(OSError):
+                Path(tmp_path).unlink()
 
-        # Clean up temp file
-        Path(tmp_path).unlink()
-
-        # Save vector store
         with suppress(OSError):
             vecstore.save(root=store.root)
 
@@ -166,13 +165,12 @@ async def index_tex_upload(file: UploadFile = File(...)) -> dict[str, list[str] 
             tmp.write(content)
             tmp_path = tmp.name
 
-        # Index the TeX file
-        ids = index_tex(tmp_path, store, emb, vecstore)
+        try:
+            ids = index_tex(tmp_path, store, emb, vecstore)
+        finally:
+            with suppress(OSError):
+                Path(tmp_path).unlink()
 
-        # Clean up temp file
-        Path(tmp_path).unlink()
-
-        # Save vector store
         with suppress(OSError):
             vecstore.save(root=store.root)
 
